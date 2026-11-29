@@ -21,11 +21,17 @@ resource "aws_iam_role" "lambda" {
   assume_role_policy = data.aws_iam_policy_document.assume.json
 }
 
+resource "aws_cloudwatch_log_group" "lambda" {
+  #checkov:skip=CKV_AWS_158:Logs hold finding summaries only; default encryption is enough.
+  name              = "/aws/lambda/${var.name}"
+  retention_in_days = 90
+}
+
 data "aws_iam_policy_document" "logs" {
   statement {
     effect    = "Allow"
-    actions   = ["logs:*"]
-    resources = ["*"]
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["${aws_cloudwatch_log_group.lambda.arn}:*"]
   }
 }
 
@@ -38,7 +44,7 @@ resource "aws_iam_role_policy" "logs" {
 resource "aws_lambda_function" "this" {
   function_name    = var.name
   role             = aws_iam_role.lambda.arn
-  runtime          = "nodejs20.x"
+  runtime          = "nodejs22.x"
   handler          = "index.handler"
   filename         = data.archive_file.lambda.output_path
   source_code_hash = data.archive_file.lambda.output_base64sha256
@@ -50,6 +56,8 @@ resource "aws_lambda_function" "this" {
       MIN_SEVERITY      = tostring(var.min_severity)
     }
   }
+
+  depends_on = [aws_cloudwatch_log_group.lambda]
 }
 
 resource "aws_cloudwatch_event_rule" "findings" {
@@ -73,4 +81,26 @@ resource "aws_lambda_permission" "eventbridge" {
   function_name = aws_lambda_function.this.function_name
   principal     = "events.amazonaws.com"
   source_arn    = aws_cloudwatch_event_rule.findings.arn
+}
+
+# A finding that fails to reach Slack must not disappear quietly.
+resource "aws_cloudwatch_metric_alarm" "errors" {
+  alarm_name        = "${var.name}-errors"
+  alarm_description = "GuardDuty findings are failing to reach Slack. Check the GuardDuty console directly."
+
+  namespace   = "AWS/Lambda"
+  metric_name = "Errors"
+  dimensions = {
+    FunctionName = aws_lambda_function.this.function_name
+  }
+
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+
+  alarm_actions = var.alarm_actions
+  ok_actions    = var.alarm_actions
 }
