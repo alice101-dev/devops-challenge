@@ -1,4 +1,5 @@
 resource "aws_iam_user" "this" {
+  #checkov:skip=CKV_AWS_273:Legacy, only for claims-reports-uploader. Do not use for anything new (risk #7 in notes/01-takeover.md).
   name = var.name
 
   tags = var.tags

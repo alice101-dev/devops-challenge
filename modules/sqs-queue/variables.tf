@@ -28,9 +28,13 @@ variable "alarm_age_threshold_seconds" {
 }
 
 variable "alarm_actions" {
-  description = "ARNs to notify when the alarm changes state."
+  description = "ARNs (usually an SNS topic) to notify when an alarm changes state."
   type        = list(string)
-  default     = []
+
+  validation {
+    condition     = length(var.alarm_actions) > 0
+    error_message = "An alarm with no actions notifies nobody. Pass at least one ARN, e.g. an alerts-topic SNS topic."
+  }
 }
 
 variable "tags" {

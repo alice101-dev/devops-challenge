@@ -3,14 +3,19 @@ image:
   tag: "1.14.0"
 
 serviceAccount:
+  # Must match service_account in live/.../claims/dev/claims-worker-iam (IRSA trust policy).
+  # CI checks this: scripts/check_irsa_service_accounts.py
   name: claims-worker
   roleArn: arn:aws:iam::111111111111:role/claims-worker-dev
 
 env:
   AWS_REGION: ap-southeast-3
   QUEUE_URL: https://sqs.ap-southeast-3.amazonaws.com/111111111111/claims-documents-dev
-  DATABASE_URL: postgres://claims:claims-dev@claims-db.dev.acme.internal:5432/claims
   WORKER_CONCURRENCY: "2"
+
+# DATABASE_URL comes from this Secret (docs/claims-worker.md, "Database credentials").
+envFromSecrets:
+  - claims-worker-db
 
 resources:
   requests:

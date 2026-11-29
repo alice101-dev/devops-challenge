@@ -4,6 +4,11 @@ resource "aws_sqs_queue" "dlq" {
   sqs_managed_sse_enabled   = true
 
   tags = var.tags
+
+  # Holds data that can't be recreated. Remove this line in a reviewed PR to delete it.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "aws_sqs_queue" "this" {
@@ -19,6 +24,11 @@ resource "aws_sqs_queue" "this" {
   })
 
   tags = var.tags
+
+  # Holds data that can't be recreated. Remove this line in a reviewed PR to delete it.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "aws_cloudwatch_metric_alarm" "oldest_message_age" {
@@ -35,6 +45,30 @@ resource "aws_cloudwatch_metric_alarm" "oldest_message_age" {
   period              = 300
   evaluation_periods  = 3
   threshold           = var.alarm_age_threshold_seconds
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+
+  alarm_actions = var.alarm_actions
+  ok_actions    = var.alarm_actions
+
+  tags = var.tags
+}
+
+# Any message in the DLQ is a document that failed processing max_receive_count times.
+resource "aws_cloudwatch_metric_alarm" "dlq_messages" {
+  alarm_name        = "${var.name}-dlq-not-empty"
+  alarm_description = "Messages in ${aws_sqs_queue.dlq.name} failed processing and need a look"
+
+  namespace   = "AWS/SQS"
+  metric_name = "ApproximateNumberOfMessagesVisible"
+  dimensions = {
+    QueueName = aws_sqs_queue.dlq.name
+  }
+
+  statistic           = "Maximum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 0
   comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "notBreaching"
 

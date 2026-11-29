@@ -12,8 +12,13 @@ serviceAccount:
   # IAM role for IRSA. Leave empty to run without AWS permissions.
   roleArn: ""
 
-# Plain environment variables, rendered as name/value pairs.
+# Plain environment variables, rendered as name/value pairs. Never put passwords or
+# keys here: values files are in git and show up in `kubectl describe pod`.
 env: {}
+
+# Existing Kubernetes Secrets loaded as environment variables (envFrom). Pods do not
+# start until every Secret listed here exists.
+envFromSecrets: []
 
 resources: {}
 

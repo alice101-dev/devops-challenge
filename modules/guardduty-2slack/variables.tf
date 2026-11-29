@@ -14,3 +14,13 @@ variable "min_severity" {
   type        = number
   default     = 4
 }
+
+variable "alarm_actions" {
+  description = "ARNs (usually an SNS topic) notified when the Lambda fails to deliver findings."
+  type        = list(string)
+
+  validation {
+    condition     = length(var.alarm_actions) > 0
+    error_message = "Pass at least one ARN, otherwise failed deliveries notify nobody."
+  }
+}

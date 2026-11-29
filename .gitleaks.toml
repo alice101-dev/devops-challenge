@@ -1,0 +1,26 @@
+# Secret scanning: gitleaks' built-in rules plus the ones they miss here.
+title = "acme"
+
+[extend]
+useDefault = true
+
+# The built-in rules don't catch a password inside a connection URL
+# (postgres://user:password@host), which is how DATABASE_URL leaked into git.
+[[rules]]
+id = "url-embedded-credentials"
+description = "Password inside a connection URL"
+regex = '''\b[a-zA-Z][a-zA-Z0-9+.-]*://[^\s:/@'"]+:([^\s@/'"]{3,})@[^\s/'"]+'''
+secretGroup = 1
+keywords = ["://"]
+
+  # Placeholders in docs and examples: <password>, ${DB_PASSWORD}, $PASSWORD, ****
+  [[rules.allowlists]]
+  regexTarget = "secret"
+  regexes = ['''^<[^>]+>$''', '''^\$\{?[A-Za-z_]+\}?$''', '''^\*+$''']
+
+# Material from the take-home brief, kept as delivered. The prod DB password in it is
+# treated as leaked and rotated (notes/01-takeover.md, rollout step 2).
+[[allowlists]]
+description = "Take-home brief: incident evidence and the initial commit"
+paths = ['''^incident/evidence/''']
+commits = ["f25d3d37f0e0482ffee8fbf8b8d23c37809e1d00"]
