@@ -1,26 +1,21 @@
 # How we deploy
 
-I apply from my laptop. That is the source of truth.
+Infrastructure (`live/`, Terragrunt) and cluster apps (`apps/`, helmfile) are applied by
+the platform engineer from a laptop. There is no CI apply.
 
-1. Change `live/` or `apps/`.
-2. `terragrunt plan` / `helmfile diff` locally.
-3. Apply if it looks right.
-4. Commit after, or before — whichever. I usually commit after a successful apply so the
-   repo matches AWS.
+1. Open a pull request. CI runs module tests, lint, Helm render/validation and the
+   service account / IRSA check.
+2. After review and merge, apply from an up-to-date `main`:
+   - `terragrunt plan`, read it, `terragrunt apply`
+   - `helmfile diff`, read it, `helmfile apply`
+3. A `helmfile apply` that timed out has **not** succeeded, even if the next run says
+   "nothing to change". Check `helm -n <ns> history <release>` and
+   `kubectl -n <ns> rollout status deploy/<name>`.
 
-There is a draft workflow at `.github/workflows/apply.yml`. I started it so we wouldn't
-need my laptop. It kept failing on push to main, so I switched it to `workflow_dispatch`
-only. It is not finished and I have not used it for a real change. Do not turn auto-apply
-back on until someone reviews it.
-
-Product engineers have write access to `main`. They sometimes helmfile-apply their own
-values. If something in the cluster does not match the repo, ask in #platform.
+Product engineers: don't apply to prod yourselves. Ask in #platform.
 
 ## Access
 
-I am an AdministratorAccess IAM user (`budi`). The access key is in 1Password under
-"AWS / budi". When I leave, rotate that key and keep using the same user, or create a
-new one the same way.
-
-CI does not have AWS credentials yet. I was going to add an IAM user for GitHub Actions
-and put the keys in repo secrets.
+- CI has no AWS credentials.
+- Don't use or recreate the `budi` admin IAM user, and don't create IAM users with
+  access keys for people or services. Services use IRSA roles.
