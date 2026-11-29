@@ -2,6 +2,7 @@
 
 What I'd run, in order. Laptop + VPN is the only deploy path today, so this is a helmfile
 apply from my machine. Times are WIB.
+Bahasa Indonesia: [`recovery.id.md`](./recovery.id.md)
 
 ## 0. Before touching anything (2 min)
 

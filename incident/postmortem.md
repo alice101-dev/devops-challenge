@@ -1,6 +1,7 @@
 # Postmortem: claim documents not processed (13–14 Oct 2026)
 
 Blameless. Times in WIB (UTC+7).
+Bahasa Indonesia: [`postmortem.id.md`](./postmortem.id.md)
 
 ## Summary
 
