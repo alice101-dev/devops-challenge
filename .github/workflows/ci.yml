@@ -81,3 +81,10 @@ jobs:
           curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
           ./kubeconform -strict -ignore-missing-schemas \
             rendered/claims-worker-dev.yaml rendered/claims-worker-prod.yaml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: service accounts match IRSA trust policies
+        run: |
+          pip install pyyaml==6.0.2
+          python scripts/check_irsa_service_accounts.py
