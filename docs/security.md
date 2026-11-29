@@ -9,8 +9,7 @@ filter is 4 (MEDIUM and above).
 The Slack webhook is in the terragrunt inputs. I know that is not ideal. Moving it
 to SSM was on my list.
 
-S3: the reports bucket is used by an IAM user (`claims-reports-uploader`) because the
-claims team wanted access keys for laptop scripts. Same pattern if anyone else asks.
-
-I have not turned on bucket encryption or versioning. Default SSE-S3 is probably on
-anyway.
+S3: every bucket uses `modules/s3-bucket`: public access blocked, ACLs off, HTTPS only,
+encrypted (SSE-S3, or a dedicated KMS key for personal data). Services get bucket access
+through IRSA roles and apps through presigned URLs. Don't create IAM users with access
+keys for this. The one exception is `claims-reports-uploader` on the reports bucket.
