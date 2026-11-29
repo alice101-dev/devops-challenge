@@ -1,0 +1,9 @@
+# Platform reviews everything that changes infrastructure, deployments or CI.
+# Takes effect when branch protection on main requires code-owner review.
+/live/            @alice101-dev
+/modules/         @alice101-dev
+/apps/            @alice101-dev
+/charts/          @alice101-dev
+/scripts/         @alice101-dev
+/.github/         @alice101-dev
+/.gitleaks.toml   @alice101-dev
