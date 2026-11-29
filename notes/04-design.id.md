@@ -98,9 +98,14 @@ ini tidak pernah menghalangi perbaikan, hanya mencatatnya.
 
 ## Langkah pertama di PR ini
 
+- **Branch protection di `main`, sebagai kode:** `.github/branch-protection/main.json`,
+  diterapkan dengan `gh api -X PUT repos/<owner>/devops-challenge/branches/main/protection
+  --input .github/branch-protection/main.json`. Wajib PR, 1 approval dari code owner,
+  approval ulang setelah ada push baru, keempat job CI hijau dan up to date, semua diskusi
+  diselesaikan, tanpa force push atau penghapusan, berlaku juga untuk admin. Sudah
+  diterapkan di fork ini; mengubahnya berarti PR ke file itu, lalu jalankan ulang perintahnya.
 - `.github/CODEOWNERS`: platform memegang infra, konfigurasi deploy, dan CI. Di organisasi
-  sebenarnya ini sebuah tim (`acme-insure/platform`), di sini akun saya. Baru berlaku setelah
-  branch protection mewajibkan review dari code owner (setting repo, minggu 1).
+  sebenarnya ini sebuah tim (`acme-insure/platform`), di sini akun saya.
 - `.github/dependabot.yml`: PR mingguan untuk versi GitHub Actions, supaya deprecation
   runtime (seperti Node 20 yang baru saja kita alami) muncul sebagai PR, bukan peringatan.
 - Sudah ada: `apply.yml` dihapus, checkov dan gitleaks memblokir CI.

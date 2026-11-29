@@ -93,9 +93,14 @@ PR. The process never blocks a fix, it just records it.
 
 ## First step in this PR
 
+- **Branch protection on `main`, as code:** `.github/branch-protection/main.json`, applied
+  with `gh api -X PUT repos/<owner>/devops-challenge/branches/main/protection --input
+  .github/branch-protection/main.json`. PR required, 1 approval from a code owner, approval
+  again after any new push, all four CI jobs green and up to date, conversations
+  resolved, no force push or deletion, admins included. Applied on this fork; changing it
+  means a PR to that file, then re-running the command.
 - `.github/CODEOWNERS`: platform owns infra, deploy config and CI. In the real org this
-  is a team (`acme-insure/platform`), here it's my account. It only takes effect once
-  branch protection requires code-owner review (repo setting, week 1).
+  is a team (`acme-insure/platform`), here it's my account.
 - `.github/dependabot.yml`: weekly PRs for GitHub Actions versions, so a runtime
   deprecation (like the Node 20 one we just hit) shows up as a PR, not a warning.
 - Already in place: `apply.yml` removed, checkov and gitleaks block CI.
