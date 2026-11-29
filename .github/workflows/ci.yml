@@ -71,6 +71,8 @@ jobs:
         uses: bridgecrewio/checkov-action@v12
         with:
           directory: modules
+          # Secrets are scanned by the gitleaks job; checkov is for Terraform misconfig only.
+          framework: terraform
           quiet: true
           soft_fail: false
 
