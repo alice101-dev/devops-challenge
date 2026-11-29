@@ -35,6 +35,7 @@ I picked the items that are cheap, cut real exposure, and that I can roll back.
 | GuardDuty Lambda handles every finding type, fails loudly when Slack rejects a post, alarm on Lambda errors → `platform-alerts-prod`, Node 22 runtime, logs permission scoped to its own log group. 9 tests incl. the IAM and S3 samples. | `modules/guardduty-2slack` |
 | DB password out of git: chart supports `envFromSecrets`; the worker reads `DATABASE_URL` from Secret `claims-worker-db`. | `charts/service`, `apps/` |
 | `apply.yml` deleted. A real pipeline is task 04. | `.github/workflows` |
+| Secret scan in CI (gitleaks). Its built-in rules missed the leaked `DATABASE_URL`, so `.gitleaks.toml` adds a rule for passwords in connection URLs; checked that it catches the leak in the first commit. | `.gitleaks.toml`, `ci.yml` |
 | Prod worker IAM scoped to the 4 SQS actions on its own queue (same as dev). | `claims/prod/claims-worker-iam` |
 | Docs rewritten to what is actually true. | `docs/` |
 

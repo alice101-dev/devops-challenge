@@ -36,6 +36,7 @@ Saya pilih item yang murah, benar-benar mengurangi risiko, dan bisa di-rollback.
 | Lambda GuardDuty menangani semua tipe finding, gagal dengan jelas kalau Slack menolak, alarm untuk error Lambda → `platform-alerts-prod`, runtime Node 22, izin log dibatasi ke log group-nya sendiri. 9 test, termasuk contoh IAM dan S3. | `modules/guardduty-2slack` |
 | Password DB keluar dari git: chart mendukung `envFromSecrets`; worker membaca `DATABASE_URL` dari Secret `claims-worker-db`. | `charts/service`, `apps/` |
 | `apply.yml` dihapus. Pipeline yang benar ada di task 04. | `.github/workflows` |
+| Secret scan di CI (gitleaks). Rule bawaannya tidak menangkap `DATABASE_URL` yang bocor, jadi `.gitleaks.toml` menambah rule untuk password di connection URL; sudah dicek bahwa rule ini menangkap kebocoran di commit pertama. | `.gitleaks.toml`, `ci.yml` |
 | IAM worker prod dibatasi ke 4 aksi SQS di queue-nya sendiri (sama dengan dev). | `claims/prod/claims-worker-iam` |
 | Dokumentasi ditulis ulang sesuai kenyataan. | `docs/` |
 

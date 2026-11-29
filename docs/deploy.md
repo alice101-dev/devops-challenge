@@ -3,8 +3,8 @@
 Infrastructure (`live/`, Terragrunt) and cluster apps (`apps/`, helmfile) are applied by
 the platform engineer from a laptop. There is no CI apply.
 
-1. Open a pull request. CI runs module tests, lint, Helm render/validation and the
-   service account / IRSA check.
+1. Open a pull request. CI runs a secret scan (gitleaks, `.gitleaks.toml`), module
+   tests, lint, Helm render/validation and the service account / IRSA check.
 2. After review and merge, apply from an up-to-date `main`:
    - `terragrunt plan`, read it, `terragrunt apply`
    - `helmfile diff`, read it, `helmfile apply`
