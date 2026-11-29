@@ -1,4 +1,8 @@
 resource "aws_s3_bucket" "this" {
+  #checkov:skip=CKV_AWS_18:Access logging not set up yet; planned with CloudTrail data events (notes/03-feature-request.md).
+  #checkov:skip=CKV_AWS_144:Single region (Jakarta); replicating outside Indonesia needs a data-residency decision first.
+  #checkov:skip=CKV_AWS_145:KMS is opt-in (kms_encryption) for personal data; SSE-S3 otherwise.
+  #checkov:skip=CKV2_AWS_62:Event notifications are per use case, not a module default.
   bucket        = var.name
   force_destroy = var.force_destroy
 
@@ -91,6 +95,7 @@ resource "aws_s3_bucket_versioning" "this" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "this" {
+  #checkov:skip=CKV_AWS_300:False positive: every rule sets abort_incomplete_multipart_upload (dynamic block).
   count = length(var.lifecycle_rules) > 0 ? 1 : 0
 
   bucket = aws_s3_bucket.this.id

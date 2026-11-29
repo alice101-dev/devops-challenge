@@ -19,12 +19,13 @@ Effort: S = beberapa jam, M = beberapa hari, L = beberapa minggu.
 | 9 | Hal yang hanya ada di AWS: `claims-db` (backup tidak diketahui), detector GuardDuty, ECR, state bucket, role KEDA/autoscaler. | Tidak ada catatan atau review perubahan, dan tidak ada bukti claims-db bisa di-restore. | Bulan ini | M–L |
 | 10 | EKS 1.29 (sudah lewat masa support, perlu dikonfirmasi di kalender EKS), endpoint API publik terbuka untuk `0.0.0.0/0`, chart ingress-nginx 4.11.2 (masuk rentang CVE-2025-1974 dan proyeknya akan dihentikan; perlu dikonfirmasi). | Pintu masuk dari internet memakai versi yang tidak di-support. | Bulan ini | M |
 | 11 | Worker prod: image `latest`, BestEffort (tanpa requests), tanpa probe. | Tidak bisa tahu apa yang sedang berjalan atau rollback; pod pertama yang di-evict saat node tertekan. | Bulan ini | S |
+| 11b | Image container tidak pernah di-scan untuk CVE (`claims-worker:latest` di ECR). | Base image yang rentan dan memproses dokumen customer tidak akan ketahuan. Trivy di pipeline build image (atau ECR scanning). | Bulan ini | S |
 | 12 | Hanya satu NAT gateway di prod. | Satu AZ mati, seluruh egress prod mati (SQS, S3, Slack). | Kuartal ini | S, +biaya |
 | 13 | Dev dan prod di satu akun AWS. | Kesalahan di dev atau kredensial dev yang bocor bisa mencapai prod. | Kuartal ini | L |
 | 14 | Dokumentasi sebagian besar salah (Karpenter, ArgoCD, SOPS, PagerDuty: tidak ada satu pun). | Orang mengambil keputusan berdasarkan dokumen itu. | Selesai | S, **sudah diperbaiki** |
 
-Yang lebih kecil: webhook Slack ada di input biasa/state, checkov dalam mode soft-fail, CI
-tidak memeriksa `live/`, penamaan root `terragrunt.hcl` (Terragrunt memperingatkan ini akan
+Yang lebih kecil: webhook Slack ada di input biasa/state, CI tidak men-scan `live/` (input
+Terragrunt dan modul registry seperti EKS/VPC; butuh scan plan JSON, task 04), penamaan root `terragrunt.hcl` (Terragrunt memperingatkan ini akan
 menjadi error).
 
 ## Yang saya perbaiki sekarang, dan kenapa ini
@@ -36,6 +37,7 @@ Saya pilih item yang murah, benar-benar mengurangi risiko, dan bisa di-rollback.
 | Lambda GuardDuty menangani semua tipe finding, gagal dengan jelas kalau Slack menolak, alarm untuk error Lambda → `platform-alerts-prod`, runtime Node 22, izin log dibatasi ke log group-nya sendiri. 9 test, termasuk contoh IAM dan S3. | `modules/guardduty-2slack` |
 | Password DB keluar dari git: chart mendukung `envFromSecrets`; worker membaca `DATABASE_URL` dari Secret `claims-worker-db`. | `charts/service`, `apps/` |
 | `apply.yml` dihapus. Pipeline yang benar ada di task 04. | `.github/workflows` |
+| Checkov memblokir CI (`soft_fail` sebelumnya aktif, jadi 13 temuan tidak terlihat). Setiap temuan yang diterima ditulis sebagai `#checkov:skip` beserta alasannya, jadi pengecualian ikut di-review di PR. Log Lambda disimpan 1 tahun. | `ci.yml`, `modules/` |
 | Secret scan di CI (gitleaks). Rule bawaannya tidak menangkap `DATABASE_URL` yang bocor, jadi `.gitleaks.toml` menambah rule untuk password di connection URL; sudah dicek bahwa rule ini menangkap kebocoran di commit pertama. | `.gitleaks.toml`, `ci.yml` |
 | IAM worker prod dibatasi ke 4 aksi SQS di queue-nya sendiri (sama dengan dev). | `claims/prod/claims-worker-iam` |
 | Dokumentasi ditulis ulang sesuai kenyataan. | `docs/` |

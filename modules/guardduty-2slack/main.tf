@@ -24,7 +24,7 @@ resource "aws_iam_role" "lambda" {
 resource "aws_cloudwatch_log_group" "lambda" {
   #checkov:skip=CKV_AWS_158:Logs hold finding summaries only; default encryption is enough.
   name              = "/aws/lambda/${var.name}"
-  retention_in_days = 90
+  retention_in_days = 365
 }
 
 data "aws_iam_policy_document" "logs" {
@@ -42,6 +42,12 @@ resource "aws_iam_role_policy" "logs" {
 }
 
 resource "aws_lambda_function" "this" {
+  #checkov:skip=CKV_AWS_116:No DLQ; failed deliveries raise the <name>-errors alarm and the finding stays in GuardDuty.
+  #checkov:skip=CKV_AWS_117:Only calls the Slack webhook over the internet; a VPC would add a NAT dependency and no protection.
+  #checkov:skip=CKV_AWS_272:Code signing is not worth it for one small function deployed from this repo.
+  #checkov:skip=CKV_AWS_115:Invocations are bounded by GuardDuty finding volume.
+  #checkov:skip=CKV_AWS_50:X-Ray adds nothing for a single outbound HTTPS call.
+  #checkov:skip=CKV_AWS_173:Accepted risk: webhook URL in env vars (notes/01-takeover.md). Move to SSM/Secrets Manager.
   function_name    = var.name
   role             = aws_iam_role.lambda.arn
   runtime          = "nodejs22.x"

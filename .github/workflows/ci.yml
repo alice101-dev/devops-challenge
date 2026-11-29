@@ -72,7 +72,7 @@ jobs:
         with:
           directory: modules
           quiet: true
-          soft_fail: true
+          soft_fail: false
 
   lambda:
     runs-on: ubuntu-latest

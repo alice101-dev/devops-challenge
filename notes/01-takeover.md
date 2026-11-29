@@ -19,12 +19,13 @@ Effort: S = hours, M = days, L = weeks.
 | 9 | Things that exist only in AWS: `claims-db` (backups unknown), GuardDuty detector, ECR, state bucket, KEDA/autoscaler roles. | No record or review of changes, and no proof we can restore claims-db. | This month | M–L |
 | 10 | EKS 1.29 (past end of support, to confirm on the EKS calendar), public API endpoint open to `0.0.0.0/0`, ingress-nginx chart 4.11.2 (CVE-2025-1974 range and the project is being retired; to confirm). | Internet-facing entry points on unsupported versions. | This month | M |
 | 11 | Prod worker: image `latest`, BestEffort (no requests), no probes. | Can't tell what's running or roll back; first pods evicted under pressure. | This month | S |
+| 11b | Container images are never scanned for CVEs (`claims-worker:latest` in ECR). | A vulnerable base image processing customer documents would go unnoticed. Trivy in the image build pipeline (or ECR scanning). | This month | S |
 | 12 | Single NAT gateway in prod. | One AZ outage takes out all prod egress (SQS, S3, Slack). | Quarter | S, +cost |
 | 13 | Dev and prod in one AWS account. | A dev mistake or leaked dev credentials can reach prod. | Quarter | L |
 | 14 | Docs were mostly wrong (Karpenter, ArgoCD, SOPS, PagerDuty: none exist). | People made decisions on them. | Done | S, **fixed** |
 
-Smaller: Slack webhook in plain inputs/state, checkov in soft-fail, CI doesn't look at
-`live/`, root `terragrunt.hcl` naming (Terragrunt warns it will become an error).
+Smaller: Slack webhook in plain inputs/state, CI doesn't scan `live/` (Terragrunt inputs
+and registry modules like EKS/VPC; needs a plan-JSON scan, task 04), root `terragrunt.hcl` naming (Terragrunt warns it will become an error).
 
 ## What I fixed now, and why these
 
@@ -35,6 +36,7 @@ I picked the items that are cheap, cut real exposure, and that I can roll back.
 | GuardDuty Lambda handles every finding type, fails loudly when Slack rejects a post, alarm on Lambda errors → `platform-alerts-prod`, Node 22 runtime, logs permission scoped to its own log group. 9 tests incl. the IAM and S3 samples. | `modules/guardduty-2slack` |
 | DB password out of git: chart supports `envFromSecrets`; the worker reads `DATABASE_URL` from Secret `claims-worker-db`. | `charts/service`, `apps/` |
 | `apply.yml` deleted. A real pipeline is task 04. | `.github/workflows` |
+| Checkov blocks CI (`soft_fail` was on, so 13 findings went unseen). Each accepted finding is an inline `#checkov:skip` with its reason, so exceptions are reviewed in PRs. Lambda logs kept 1 year. | `ci.yml`, `modules/` |
 | Secret scan in CI (gitleaks). Its built-in rules missed the leaked `DATABASE_URL`, so `.gitleaks.toml` adds a rule for passwords in connection URLs; checked that it catches the leak in the first commit. | `.gitleaks.toml`, `ci.yml` |
 | Prod worker IAM scoped to the 4 SQS actions on its own queue (same as dev). | `claims/prod/claims-worker-iam` |
 | Docs rewritten to what is actually true. | `docs/` |
