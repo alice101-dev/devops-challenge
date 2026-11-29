@@ -27,10 +27,15 @@ inputs = {
 
   policy_statements = [
     {
-      sid       = "Queue"
-      effect    = "Allow"
-      actions   = ["sqs:*"]
-      resources = ["*"]
+      sid    = "Queue"
+      effect = "Allow"
+      actions = [
+        "sqs:ReceiveMessage",
+        "sqs:DeleteMessage",
+        "sqs:ChangeMessageVisibility",
+        "sqs:GetQueueAttributes",
+      ]
+      resources = [dependency.queue.outputs.queue_arn]
     },
   ]
 }
