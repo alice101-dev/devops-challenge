@@ -7,6 +7,11 @@ resource "aws_s3_bucket" "this" {
   force_destroy = var.force_destroy
 
   tags = var.tags
+
+  # Holds data that can't be recreated. Remove this line in a reviewed PR to delete it.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "aws_s3_bucket_public_access_block" "this" {
@@ -36,6 +41,11 @@ resource "aws_kms_key" "this" {
   deletion_window_in_days = 30
 
   tags = var.tags
+
+  # Deleting this key makes every object in the bucket unreadable. Remove this line in a reviewed PR to delete it.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "aws_kms_alias" "this" {

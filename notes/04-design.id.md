@@ -23,6 +23,9 @@ PR dibuka ──► CI checks ──► plan / diff ──► review ──► m
   - `live/`: `terragrunt plan` untuk stack yang berubah, di-post sebagai komentar PR. Plan
     JSON di-scan oleh checkov, yang juga mencakup `live/` dan modul registry seperti EKS.
     Satu scanner, bukan checkov ditambah Trivy.
+    Plan prod juga **gagal kalau ada delete atau replace pada resource stateful** (EKS,
+    VPC, SQS, S3, KMS, RDS), kecuali PR diberi label `allow-destroy`. Ini menutup modul
+    registry, yang tidak bisa diberi `prevent_destroy`.
   - `apps/`: `helmfile diff` terhadap cluster, di-post sebagai komentar PR.
 - **Review:** branch protection di `main` (wajib PR, 1 approval, check hijau, tanpa force
   push, approval lama gugur kalau ada commit baru). CODEOWNERS menjadikan platform reviewer

@@ -21,6 +21,9 @@ PR opened ──► CI checks ──► plan / diff ──► review ──► m
   - `live/`: `terragrunt plan` for the changed stacks, posted as a PR comment. The plan
     JSON is scanned by checkov, which also covers `live/` and registry modules like EKS.
     One scanner, not checkov plus Trivy.
+    The prod plan also **fails on any delete or replace of a stateful resource** (EKS,
+    VPC, SQS, S3, KMS, RDS) unless the PR carries an `allow-destroy` label. That covers
+    registry modules, where we can't add `prevent_destroy`.
   - `apps/`: `helmfile diff` against the cluster, posted as a PR comment.
 - **Review:** branch protection on `main` (PR required, 1 approval, checks green, no
   force push, stale approvals dismissed). CODEOWNERS makes platform the required

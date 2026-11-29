@@ -12,6 +12,10 @@ the platform engineer from a laptop. There is no CI apply.
    "nothing to change". Check `helm -n <ns> history <release>` and
    `kubectl -n <ns> rollout status deploy/<name>`.
 
+Queues, buckets and KMS keys have `prevent_destroy`: a plan that would delete or
+replace one fails. To really delete one, remove that `lifecycle` block in a reviewed PR
+first.
+
 Product engineers: don't apply to prod yourselves. Ask in #platform.
 
 ## Access

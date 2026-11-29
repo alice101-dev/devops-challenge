@@ -1,4 +1,8 @@
+# Plan-only: the bucket and KMS key have prevent_destroy, so an apply-based test
+# could not clean up.
 mock_provider "aws" {
+  override_during = plan
+
   mock_resource "aws_s3_bucket" {
     defaults = {
       arn = "arn:aws:s3:::test-bucket"
@@ -23,7 +27,7 @@ variables {
 }
 
 run "secure_by_default" {
-  command = apply
+  command = plan
 
   assert {
     condition     = aws_s3_bucket.this.force_destroy == false
@@ -52,7 +56,7 @@ run "secure_by_default" {
 }
 
 run "kms_encryption" {
-  command = apply
+  command = plan
 
   variables {
     kms_encryption = true
@@ -75,7 +79,7 @@ run "kms_encryption" {
 }
 
 run "lifecycle_without_expiration_keeps_objects" {
-  command = apply
+  command = plan
 
   variables {
     versioning = true

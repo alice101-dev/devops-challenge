@@ -16,7 +16,7 @@ Effort: S = hours, M = days, L = weeks.
 | 6 | Anyone can change prod: product engineers push to `main` and apply from laptops. No review, no record. | Caused the incident. OJK will ask who changed prod and who approved it. | This week | M (task 04) |
 | 7 | IAM users with long-lived keys and `s3:*` as the pattern for bucket access. | Same as #1. Rina asked for one more. | This month | M |
 | 8 | Prod worker had `sqs:*` on `*` (dev was already scoped down). | The worker could delete or purge any queue. | This week | S, **fixed** |
-| 9 | Things that exist only in AWS: `claims-db` (backups unknown), GuardDuty detector, ECR, state bucket, KEDA/autoscaler roles. | No record or review of changes, and no proof we can restore claims-db. | This month | M–L |
+| 9 | Things that exist only in AWS: `claims-db` (backups unknown), GuardDuty detector, ECR, state bucket, KEDA/autoscaler roles. | No record or review of changes, and no proof we can restore claims-db. When it's imported: `deletion_protection = true`, final snapshot on. | This month | M–L |
 | 10 | EKS 1.29 (past end of support, to confirm on the EKS calendar), public API endpoint open to `0.0.0.0/0`, ingress-nginx chart 4.11.2 (CVE-2025-1974 range and the project is being retired; to confirm). | Internet-facing entry points on unsupported versions. | This month | M |
 | 11 | Prod worker: image `latest`, BestEffort (no requests), no probes. | Can't tell what's running or roll back; first pods evicted under pressure. | This month | S |
 | 11b | Container images are never scanned for CVEs (`claims-worker:latest` in ECR). | A vulnerable base image processing customer documents would go unnoticed. Trivy in the image build pipeline (or ECR scanning). | This month | S |
@@ -37,6 +37,7 @@ I picked the items that are cheap, cut real exposure, and that I can roll back.
 | DB password out of git: chart supports `envFromSecrets`; the worker reads `DATABASE_URL` from Secret `claims-worker-db`. | `charts/service`, `apps/` |
 | `apply.yml` deleted. A real pipeline is task 04. | `.github/workflows` |
 | Checkov blocks CI (`soft_fail` was on, so 13 findings went unseen). Each accepted finding is an inline `#checkov:skip` with its reason, so exceptions are reviewed in PRs. Lambda logs kept 1 year. | `ci.yml`, `modules/` |
+| `prevent_destroy` on SQS queues, S3 buckets and KMS keys. A queue rename used to replace the queue and lose its messages; a deleted KMS key makes every claim document unreadable. Now the plan fails instead. | `modules/sqs-queue`, `modules/s3-bucket` |
 | Secret scan in CI (gitleaks). Its built-in rules missed the leaked `DATABASE_URL`, so `.gitleaks.toml` adds a rule for passwords in connection URLs; checked that it catches the leak in the first commit. | `.gitleaks.toml`, `ci.yml` |
 | Prod worker IAM scoped to the 4 SQS actions on its own queue (same as dev). | `claims/prod/claims-worker-iam` |
 | Docs rewritten to what is actually true. | `docs/` |

@@ -4,6 +4,11 @@ resource "aws_sqs_queue" "dlq" {
   sqs_managed_sse_enabled   = true
 
   tags = var.tags
+
+  # Holds data that can't be recreated. Remove this line in a reviewed PR to delete it.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "aws_sqs_queue" "this" {
@@ -19,6 +24,11 @@ resource "aws_sqs_queue" "this" {
   })
 
   tags = var.tags
+
+  # Holds data that can't be recreated. Remove this line in a reviewed PR to delete it.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "aws_cloudwatch_metric_alarm" "oldest_message_age" {
