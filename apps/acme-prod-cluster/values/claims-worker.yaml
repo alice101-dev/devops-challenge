@@ -3,7 +3,9 @@ image:
   tag: latest
 
 serviceAccount:
-  name: claims-worker-sa
+  # Must match service_account in live/.../claims/prod/claims-worker-iam (IRSA trust policy).
+  # CI checks this: scripts/check_irsa_service_accounts.py
+  name: claims-worker
   roleArn: arn:aws:iam::111111111111:role/claims-worker-prod
 
 env:

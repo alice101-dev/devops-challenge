@@ -3,6 +3,8 @@ image:
   tag: "1.14.0"
 
 serviceAccount:
+  # Must match service_account in live/.../claims/dev/claims-worker-iam (IRSA trust policy).
+  # CI checks this: scripts/check_irsa_service_accounts.py
   name: claims-worker
   roleArn: arn:aws:iam::111111111111:role/claims-worker-dev
 
