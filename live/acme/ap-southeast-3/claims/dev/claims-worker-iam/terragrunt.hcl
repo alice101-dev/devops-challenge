@@ -24,6 +24,16 @@ dependency "queue" {
   mock_outputs_allowed_terraform_commands = ["validate", "plan"]
 }
 
+dependency "documents_bucket" {
+  config_path = "../claims-documents-bucket"
+
+  mock_outputs = {
+    bucket_arn  = "arn:aws:s3:::acme-claims-documents-dev"
+    kms_key_arn = "arn:aws:kms:ap-southeast-3:111111111111:key/00000000-0000-0000-0000-000000000000"
+  }
+  mock_outputs_allowed_terraform_commands = ["validate", "plan"]
+}
+
 inputs = {
   name              = "claims-worker-dev"
   oidc_provider_arn = dependency.eks.outputs.oidc_provider_arn
@@ -41,6 +51,18 @@ inputs = {
         "sqs:GetQueueAttributes",
       ]
       resources = [dependency.queue.outputs.queue_arn]
+    },
+    {
+      sid       = "ReadClaimDocuments"
+      effect    = "Allow"
+      actions   = ["s3:GetObject"]
+      resources = ["${dependency.documents_bucket.outputs.bucket_arn}/claims/*"]
+    },
+    {
+      sid       = "DecryptClaimDocuments"
+      effect    = "Allow"
+      actions   = ["kms:Decrypt"]
+      resources = [dependency.documents_bucket.outputs.kms_key_arn]
     },
   ]
 }
