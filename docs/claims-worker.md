@@ -30,3 +30,18 @@ Email subscribers must confirm the AWS email before they get anything.
 
 Dev is pinned. Prod uses `latest` so the claims team can ship without asking me to
 bump a tag. They push to ECR and restart the deployment.
+
+## Database credentials
+
+`DATABASE_URL` is read from the Kubernetes Secret `claims-worker-db` in namespace
+`claims`, never from the values files. Keep the password in 1Password, not in git.
+To create or rotate it:
+
+```bash
+kubectl -n claims create secret generic claims-worker-db \
+  --from-literal=DATABASE_URL='postgres://claims:<password>@claims-db.<env>.acme.internal:5432/claims' \
+  --dry-run=client -o yaml | kubectl apply -f -
+kubectl -n claims rollout restart deploy/claims-worker
+```
+
+The Secret must exist before the worker is deployed: pods do not start without it.

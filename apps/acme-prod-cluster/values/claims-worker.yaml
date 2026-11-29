@@ -11,8 +11,11 @@ serviceAccount:
 env:
   AWS_REGION: ap-southeast-3
   QUEUE_URL: https://sqs.ap-southeast-3.amazonaws.com/111111111111/claims-documents
-  DATABASE_URL: postgres://claims:Cl41ms-Pr0d-2024!@claims-db.prod.acme.internal:5432/claims
   WORKER_CONCURRENCY: "4"
+
+# DATABASE_URL comes from this Secret (docs/claims-worker.md, "Database credentials").
+envFromSecrets:
+  - claims-worker-db
 
 autoscaling:
   enabled: true
